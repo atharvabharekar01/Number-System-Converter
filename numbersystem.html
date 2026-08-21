@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADIX — number system converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a09;
+    --panel:#131210;
+    --panel-2:#1a1815;
+    --rule:#2b2822;
+    --rule-soft:#201e19;
+    --gold:#c6a15b;
+    --gold-bright:#e2c17f;
+    --gold-dim:#7a6539;
+    --ink:#efe9db;
+    --ink-dim:#8f8879;
+    --ink-faint:#5c574c;
+    --red:#a8493f;
+    --green:#7d9a6f;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top, #121110 0%, var(--bg) 55%);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    min-height:100vh;
+    padding:56px 20px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  .eyebrow{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:.32em;
+    color:var(--gold-dim);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  h1.title{
+    text-align:center;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:64px;
+    letter-spacing:.06em;
+    margin:0 0 6px;
+    color:var(--gold-bright);
+  }
+  .subtitle{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-faint);
+    font-style:italic;
+    font-family:'Cormorant Garamond', serif;
+    margin-bottom:44px;
+  }
+
+  .rule{
+    border:none;
+    border-top:1px solid var(--rule);
+    margin:36px 0;
+  }
+
+  .base-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:26px;
+  }
+  .base-row .label{
+    width:52px;
+    flex-shrink:0;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+  }
+  .pills{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    flex:1;
+  }
+  .pill{
+    border:1px solid var(--rule);
+    background:var(--panel);
+    color:var(--ink-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    padding:7px 13px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:border-color .15s, color .15s, background .15s;
+  }
+  .pill:hover{border-color:var(--gold-dim); color:var(--ink);}
+  .pill.active{
+    border-color:var(--gold);
+    color:var(--gold-bright);
+    background:var(--panel-2);
+  }
+  .custom-base-input{
+    width:52px;
+    background:var(--panel);
+    border:1px solid var(--rule);
+    color:var(--gold-bright);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    padding:7px 8px;
+    border-radius:var(--radius);
+    display:none;
+  }
+  .custom-base-input.show{display:inline-block;}
+  .custom-base-input:focus{outline:none; border-color:var(--gold);}
+
+  .swap-row{
+    display:flex;
+    justify-content:center;
+    margin:2px 0 26px;
+  }
+  .swap-btn{
+    background:none;
+    border:1px solid var(--rule);
+    color:var(--gold-dim);
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:border-color .15s, color .15s, transform .2s;
+  }
+  .swap-btn:hover{border-color:var(--gold); color:var(--gold-bright); transform:rotate(180deg);}
+
+  .input-row{margin-bottom:8px;}
+  .input-field{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--rule);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:20px;
+    letter-spacing:.04em;
+    padding:16px 18px;
+    border-radius:var(--radius);
+  }
+  .input-field:focus{outline:none; border-color:var(--gold);}
+  .input-field.invalid{border-color:var(--red);}
+  .hint{
+    font-size:11px;
+    color:var(--ink-faint);
+    margin:8px 2px 0;
+    min-height:14px;
+  }
+  .hint.err{color:var(--red);}
+
+  .result-panel{
+    margin-top:34px;
+    border:1px solid var(--rule);
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:26px 26px 8px;
+  }
+  .result-panel .eyebrow-sm{
+    font-size:10px;
+    letter-spacing:.24em;
+    color:var(--gold-dim);
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  .result-main{
+    font-family:'Cormorant Garamond', serif;
+    font-size:44px;
+    color:var(--gold-bright);
+    letter-spacing:.02em;
+    word-break:break-all;
+    margin-bottom:4px;
+    min-height:52px;
+  }
+  .result-main .base-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-faint);
+    margin-left:10px;
+  }
+
+  .breakdown{
+    margin-top:20px;
+    border-top:1px solid var(--rule-soft);
+  }
+  .b-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:13px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:14px;
+  }
+  .b-row .b-name{color:var(--ink-faint); letter-spacing:.05em;}
+  .b-row .b-val{color:var(--ink); letter-spacing:.03em; word-break:break-all; text-align:right; padding-left:16px;}
+
+  .ledger{
+    margin-top:44px;
+  }
+  .ledger-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:14px;
+  }
+  .ledger-head .eyebrow-sm{
+    font-size:10px;
+    letter-spacing:.24em;
+    color:var(--gold-dim);
+    text-transform:uppercase;
+  }
+  .ledger-clear{
+    background:none;
+    border:none;
+    color:var(--ink-faint);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .ledger-clear:hover{color:var(--red);}
+  .ledger-entries{
+    border-top:1px solid var(--rule-soft);
+  }
+  .entry{
+    display:grid;
+    grid-template-columns:34px 1fr 20px 1fr;
+    align-items:center;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:13px;
+    cursor:pointer;
+  }
+  .entry:hover .entry-idx{color:var(--gold);}
+  .entry-idx{color:var(--ink-faint); font-size:11px;}
+  .entry-from, .entry-to{color:var(--ink-dim); word-break:break-all;}
+  .entry-to{color:var(--gold-bright);}
+  .entry-arrow{color:var(--ink-faint); text-align:center;}
+  .ledger-empty{
+    color:var(--ink-faint);
+    font-size:12px;
+    font-style:italic;
+    font-family:'Cormorant Garamond', serif;
+    padding:16px 0;
+    text-align:center;
+    border-top:1px solid var(--rule-soft);
+  }
+
+  @media(max-width:520px){
+    h1.title{font-size:44px;}
+    .base-row{flex-direction:column; align-items:flex-start;}
+    .base-row .label{width:auto; margin-bottom:6px;}
+    .result-main{font-size:32px;}
+    .entry{grid-template-columns:26px 1fr 16px 1fr; font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">number systems</div>
+  <h1 class="title">RADIX</h1>
+  <div class="subtitle">— every base, one ledger —</div>
+
+  <div class="base-row">
+    <div class="label">From</div>
+    <div class="pills" id="fromPills"></div>
+    <input type="number" id="fromCustom" class="custom-base-input" min="2" max="36" placeholder="n">
+  </div>
+
+  <div class="swap-row">
+    <button class="swap-btn" id="swapBtn" title="Swap bases" aria-label="Swap from and to bases">⇅</button>
+  </div>
+
+  <div class="base-row">
+    <div class="label">To</div>
+    <div class="pills" id="toPills"></div>
+    <input type="number" id="toCustom" class="custom-base-input" min="2" max="36" placeholder="n">
+  </div>
+
+  <hr class="rule">
+
+  <div class="input-row">
+    <input type="text" id="valueInput" class="input-field" placeholder="Enter a value…" autocomplete="off" spellcheck="false">
+    <div class="hint" id="hintText">&nbsp;</div>
+  </div>
+
+  <div class="result-panel">
+    <div class="eyebrow-sm">Result</div>
+    <div class="result-main" id="resultMain">—</div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="ledger">
+    <div class="ledger-head">
+      <div class="eyebrow-sm">Ledger</div>
+      <button class="ledger-clear" id="clearLedger">clear</button>
+    </div>
+    <div class="ledger-entries" id="ledgerEntries"></div>
+  </div>
+
+</div>
+
+<script>
+const BASES = [
+  {key:'bin', name:'Binary', base:2},
+  {key:'oct', name:'Octal', base:8},
+  {key:'dec', name:'Decimal', base:10},
+  {key:'hex', name:'Hexadecimal', base:16},
+  {key:'custom', name:'Custom', base:null},
+];
+const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+let state = {
+  from: 'dec',
+  to: 'hex',
+  fromCustomBase: 8,
+  toCustomBase: 8,
+};
+let ledger = [];
+
+function baseValue(which){
+  const key = which === 'from' ? state.from : state.to;
+  if(key === 'custom') return which === 'from' ? state.fromCustomBase : state.toCustomBase;
+  return BASES.find(b => b.key === key).base;
+}
+function baseName(key, customBase){
+  if(key === 'custom') return 'Base-' + customBase;
+  return BASES.find(b => b.key === key).name;
+}
+
+function renderPills(){
+  const fromWrap = document.getElementById('fromPills');
+  const toWrap = document.getElementById('toPills');
+  fromWrap.innerHTML = '';
+  toWrap.innerHTML = '';
+  BASES.forEach(b => {
+    const pf = document.createElement('button');
+    pf.className = 'pill' + (state.from === b.key ? ' active' : '');
+    pf.textContent = b.name;
+    pf.addEventListener('click', () => { state.from = b.key; renderPills(); syncCustomInputs(); convert(); });
+    fromWrap.appendChild(pf);
+
+    const pt = document.createElement('button');
+    pt.className = 'pill' + (state.to === b.key ? ' active' : '');
+    pt.textContent = b.name;
+    pt.addEventListener('click', () => { state.to = b.key; renderPills(); syncCustomInputs(); convert(); });
+    toWrap.appendChild(pt);
+  });
+}
+
+function syncCustomInputs(){
+  const fc = document.getElementById('fromCustom');
+  const tc = document.getElementById('toCustom');
+  fc.classList.toggle('show', state.from === 'custom');
+  tc.classList.toggle('show', state.to === 'custom');
+  fc.value = state.fromCustomBase;
+  tc.value = state.toCustomBase;
+}
+
+function validate(raw, base){
+  const value = raw.trim().toLowerCase();
+  if(!value) return {ok:false, cleaned:value};
+  const allowed = DIGITS.slice(0, base);
+  const body = (value[0] === '+' || value[0] === '-') ? value.slice(1) : value;
+  if(!body) return {ok:false, cleaned:value};
+  for(const ch of body){
+    if(!allowed.includes(ch)) return {ok:false, cleaned:value};
+  }
+  return {ok:true, cleaned:value};
+}
+
+function toDecimal(value, base){
+  const neg = value[0] === '-';
+  const body = (value[0] === '+' || value[0] === '-') ? value.slice(1) : value;
+  let n = 0n;
+  const bb = BigInt(base);
+  for(const ch of body){
+    n = n * bb + BigInt(DIGITS.indexOf(ch));
+  }
+  return neg ? -n : n;
+}
+
+function fromDecimal(n, base){
+  if(n === 0n) return '0';
+  const neg = n < 0n;
+  let x = neg ? -n : n;
+  const bb = BigInt(base);
+  let out = '';
+  while(x > 0n){
+    out = DIGITS[Number(x % bb)] + out;
+    x = x / bb;
+  }
+  return (neg ? '-' : '') + out;
+}
+
+function convert(){
+  const input = document.getElementById('valueInput');
+  const raw = input.value;
+  const hint = document.getElementById('hintText');
+  const fromBase = baseValue('from');
+  const toBase = baseValue('to');
+  const fromName = baseName(state.from, state.fromCustomBase);
+  const toName = baseName(state.to, state.toCustomBase);
+
+  input.classList.remove('invalid');
+  hint.classList.remove('err');
+
+  if(!raw.trim()){
+    hint.innerHTML = '&nbsp;';
+    document.getElementById('resultMain').textContent = '—';
+    document.getElementById('breakdown').innerHTML = '';
+    return null;
+  }
+
+  const {ok, cleaned} = validate(raw, fromBase);
+  if(!ok){
+    input.classList.add('invalid');
+    hint.textContent = `not a valid ${fromName} value`;
+    hint.classList.add('err');
+    document.getElementById('resultMain').textContent = '—';
+    document.getElementById('breakdown').innerHTML = '';
+    return null;
+  }
+
+  hint.textContent = `reading as ${fromName}`;
+  const decimal = toDecimal(cleaned, fromBase);
+  const converted = fromDecimal(decimal, toBase);
+
+  document.getElementById('resultMain').innerHTML =
+    `${converted}<span class="base-tag">${toName}</span>`;
+
+  const rows = [
+    ['Binary', fromDecimal(decimal, 2)],
+    ['Octal', fromDecimal(decimal, 8)],
+    ['Decimal', fromDecimal(decimal, 10)],
+    ['Hexadecimal', fromDecimal(decimal, 16).toUpperCase()],
+  ];
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = rows.map(([name, val]) =>
+    `<div class="b-row"><span class="b-name">${name}</span><span class="b-val">${val}</span></div>`
+  ).join('');
+
+  return {cleaned, fromName, converted, toName};
+}
+
+function commitToLedger(result){
+  ledger.unshift(result);
+  if(ledger.length > 12) ledger.pop();
+  renderLedger();
+}
+
+function renderLedger(){
+  const wrap = document.getElementById('ledgerEntries');
+  if(ledger.length === 0){
+    wrap.innerHTML = '<div class="ledger-empty">no conversions recorded yet</div>';
+    return;
+  }
+  wrap.innerHTML = ledger.map((e, i) => `
+    <div class="entry" data-idx="${i}">
+      <span class="entry-idx">${String(ledger.length - i).padStart(2,'0')}</span>
+      <span class="entry-from">${e.cleaned} <span style="color:var(--ink-faint)">(${e.fromName})</span></span>
+      <span class="entry-arrow">→</span>
+      <span class="entry-to">${e.converted} <span style="color:var(--ink-faint)">(${e.toName})</span></span>
+    </div>
+  `).join('');
+}
+
+let debounceTimer = null;
+document.getElementById('valueInput').addEventListener('input', () => {
+  convert();
+});
+document.getElementById('valueInput').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    const result = convert();
+    if(result) commitToLedger(result);
+  }
+});
+
+document.getElementById('fromCustom').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  if(v >= 2 && v <= 36){ state.fromCustomBase = v; convert(); }
+});
+document.getElementById('toCustom').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  if(v >= 2 && v <= 36){ state.toCustomBase = v; convert(); }
+});
+
+document.getElementById('swapBtn').addEventListener('click', () => {
+  [state.from, state.to] = [state.to, state.from];
+  [state.fromCustomBase, state.toCustomBase] = [state.toCustomBase, state.fromCustomBase];
+  const val = document.getElementById('resultMain').textContent;
+  renderPills();
+  syncCustomInputs();
+  convert();
+});
+
+document.getElementById('clearLedger').addEventListener('click', () => {
+  ledger = [];
+  renderLedger();
+});
+
+renderPills();
+syncCustomInputs();
+renderLedger();
+</script>
+</body>
+</html>
